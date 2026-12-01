@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { AuthProvider } from '@/components/auth/AuthProvider';
 import { CommandShell } from '@/components/layout/CommandShell';
 
 export const metadata: Metadata = {
@@ -27,7 +28,9 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className="antialiased selection:bg-blue-600 selection:text-white">
-        <CommandShell>{children}</CommandShell>
+        <AuthProvider>
+          <CommandShell>{children}</CommandShell>
+        </AuthProvider>
       </body>
     </html>
   );

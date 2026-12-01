@@ -8,15 +8,19 @@ import {
   BellRing,
   ClipboardCheck,
   FileSpreadsheet,
+  LogIn,
+  LogOut,
   Menu,
   Package,
   ShieldAlert,
+  UserCheck,
   Wifi,
   WifiOff,
   X,
 } from 'lucide-react';
 import { BoraineTechEmblem, PdmcEmblem } from '@/components/ui/emblems';
 import { isDemoMode } from '@/lib/supabase';
+import { useAuth } from '@/components/auth/AuthProvider';
 
 const NAV_ITEMS = [
   { href: '/', label: 'Provincial Command', icon: Activity, short: 'JOC' },
@@ -28,6 +32,7 @@ const NAV_ITEMS = [
 
 export function CommandShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { profile, loading, signOut } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
 
@@ -114,6 +119,32 @@ export function CommandShell({ children }: { children: React.ReactNode }) {
               <span className="hidden sm:inline">{isOnline ? 'Online' : 'Offline PWA'}</span>
             </span>
 
+            {!loading &&
+              (profile ? (
+                <div className="hidden sm:flex items-center gap-2 pl-1 border-l border-slate-800">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-semibold text-slate-200">
+                    <UserCheck className="w-3.5 h-3.5 text-blue-400" />
+                    <span className="max-w-[110px] truncate">{profile.full_name}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => signOut()}
+                    title="Sign Out"
+                    className="p-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  href="/login"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1E3A8A] hover:bg-blue-700 text-white text-[11px] font-semibold border border-blue-500/40"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Officer Sign In</span>
+                </Link>
+              ))}
+
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
@@ -147,6 +178,29 @@ export function CommandShell({ children }: { children: React.ReactNode }) {
                 </Link>
               );
             })}
+            {!loading &&
+              (profile ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    signOut();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-semibold text-red-300 bg-slate-900/70 hover:bg-slate-800"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Sign Out ({profile.full_name})</span>
+                </button>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-semibold text-blue-300 bg-slate-900/70 hover:bg-slate-800"
+                >
+                  <LogIn className="w-4 h-4" />
+                  <span>Officer Sign In</span>
+                </Link>
+              ))}
           </div>
         )}
       </header>
