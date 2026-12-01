@@ -108,7 +108,7 @@ export default function NorthernCapeMap({
   const [showIncidents, setShowIncidents] = useState(true);
   const [showWarehouses, setShowWarehouses] = useState(true);
   const [showHazardZones, setShowHazardZones] = useState(true);
-  const [tileTheme, setTileTheme] = useState<'dark' | 'light'>('dark');
+  const [tileTheme, setTileTheme] = useState<'dark' | 'light'>('light');
 
   const filteredIncidents = useMemo(() => {
     if (selectedDistrictId === 'ALL') return incidents;
