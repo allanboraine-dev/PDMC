@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
+  BadgeCheck,
   CheckCircle2,
   ChevronDown,
   Loader2,
@@ -22,12 +23,11 @@ export default function LoginPage() {
   const { signIn, signUp } = useAuth();
 
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
-  const [email, setEmail] = useState('');
+  const [employeeNumber, setEmployeeNumber] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [role, setRole] = useState<UserRole>('district_officer');
   const [districtId, setDistrictId] = useState('');
-  const [badgeNumber, setBadgeNumber] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +40,7 @@ export default function LoginPage() {
     setSubmitting(true);
 
     if (mode === 'signin') {
-      const res = await signIn(email.trim(), password);
+      const res = await signIn(employeeNumber.trim(), password);
       setSubmitting(false);
       if (res.error) {
         setError(res.error);
@@ -51,12 +51,11 @@ export default function LoginPage() {
     }
 
     const res = await signUp({
-      email: email.trim(),
+      employee_number: employeeNumber.trim(),
       password,
       full_name: fullName.trim(),
       role,
       district_id: districtId || undefined,
-      badge_number: badgeNumber.trim() || undefined,
     });
     setSubmitting(false);
 
@@ -67,7 +66,7 @@ export default function LoginPage() {
 
     if (res.needsConfirmation) {
       setNotice(
-        'Officer account created. Please check your email to confirm your address before signing in.'
+        'Officer account created, but Supabase Email Confirmation is currently ON. Disable "Confirm email" in Supabase Auth → Providers → Email so Employee Number login works immediately.'
       );
       setMode('signin');
     } else {
@@ -140,6 +139,21 @@ export default function LoginPage() {
             </div>
           )}
 
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+              <BadgeCheck className="w-3.5 h-3.5 text-blue-400" />
+              Employee Number (Persal / Badge No.)
+            </label>
+            <input
+              type="text"
+              required
+              value={employeeNumber}
+              onChange={(e) => setEmployeeNumber(e.target.value)}
+              placeholder="e.g. NC-PDMC-104 or 8841209"
+              className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-sm font-mono uppercase text-white placeholder:text-slate-500 placeholder:normal-case focus:border-blue-500 outline-none"
+            />
+          </div>
+
           {mode === 'signup' && (
             <>
               <div className="space-y-1">
@@ -156,7 +170,7 @@ export default function LoginPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-slate-300">
                     PDMC Role
@@ -177,54 +191,27 @@ export default function LoginPage() {
 
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-slate-300">
-                    Badge / Persal No.
+                    Assigned District
                   </label>
-                  <input
-                    type="text"
-                    value={badgeNumber}
-                    onChange={(e) => setBadgeNumber(e.target.value)}
-                    placeholder="NC-PDMC-104"
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-xs font-mono text-white placeholder:text-slate-500 focus:border-blue-500 outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-300">
-                  Assigned District Centre
-                </label>
-                <div className="relative">
-                  <select
-                    value={districtId}
-                    onChange={(e) => setDistrictId(e.target.value)}
-                    className="w-full appearance-none bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:border-blue-500 outline-none pr-8"
-                  >
-                    <option value="">Provincial HQ (Kimberley)</option>
-                    {SEED_DISTRICTS.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name} ({d.code})
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="absolute right-2.5 top-3 w-4 h-4 text-slate-400 pointer-events-none" />
+                  <div className="relative">
+                    <select
+                      value={districtId}
+                      onChange={(e) => setDistrictId(e.target.value)}
+                      className="w-full appearance-none bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-xs text-white focus:border-blue-500 outline-none pr-7"
+                    >
+                      <option value="">Provincial HQ (Kimberley)</option>
+                      {SEED_DISTRICTS.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.name} ({d.code})
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="absolute right-2 top-3 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+                  </div>
                 </div>
               </div>
             </>
           )}
-
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-300">
-              Official Email Address
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="officer@coghsta.nc.gov.za"
-              className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-blue-500 outline-none"
-            />
-          </div>
 
           <div className="space-y-1">
             <label className="text-xs font-semibold text-slate-300">
@@ -251,7 +238,7 @@ export default function LoginPage() {
             ) : (
               <Lock className="w-4 h-4" />
             )}
-            {mode === 'signin' ? 'Sign In to JOC Command' : 'Create Officer Account'}
+            {mode === 'signin' ? 'Sign In with Employee No.' : 'Register Officer Account'}
           </button>
 
           <p className="text-[11px] text-slate-400 text-center flex items-center justify-center gap-1.5 pt-1">

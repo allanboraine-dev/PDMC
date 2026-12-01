@@ -16,12 +16,16 @@ export interface UserProfile {
 }
 
 interface SignUpInput {
-  email: string;
+  employee_number: string;
   password: string;
   full_name: string;
   role: UserRole;
   district_id?: string;
-  badge_number?: string;
+}
+
+export function employeeNumberToEmail(employeeNumber: string): string {
+  const clean = employeeNumber.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+  return `${clean}@pdmc.coghsta.local`;
 }
 
 interface AuthContextValue {
@@ -31,7 +35,7 @@ interface AuthContextValue {
   canRespondField: boolean;
   canManageJoc: boolean;
   isProvincialAdmin: boolean;
-  signIn: (email: string, password: string) => Promise<{ error: string | null }>;
+  signIn: (employeeNumber: string, password: string) => Promise<{ error: string | null }>;
   signUp: (input: SignUpInput) => Promise<{ error: string | null; needsConfirmation?: boolean }>;
   signOut: () => Promise<void>;
 }
@@ -106,15 +110,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [loadProfile]);
 
-  const signIn = useCallback(async (email: string, password: string) => {
+  const signIn = useCallback(async (employeeNumber: string, password: string) => {
+    const cleanEmp = employeeNumber.trim().toUpperCase();
+    if (!cleanEmp) return { error: 'Please enter your Employee Number.' };
+
     if (isDemoMode || !supabase) {
       const demoProf: UserProfile = {
         id: 'demo-officer',
-        full_name: email.split('@')[0] || 'Provincial Duty Officer',
+        full_name: `Officer ${cleanEmp}`,
         role: 'provincial_admin',
         district_id: null,
         municipality: null,
-        badge_number: 'NC-JOC-001',
+        badge_number: cleanEmp,
         phone: null,
       };
       setProfile(demoProf);
@@ -122,11 +129,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { error: null };
     }
 
+    const email = employeeNumberToEmail(cleanEmp);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     return { error: error ? error.message : null };
   }, []);
 
   const signUp = useCallback(async (input: SignUpInput) => {
+    const cleanEmp = input.employee_number.trim().toUpperCase();
+    if (!cleanEmp) return { error: 'Please enter an Employee Number.' };
+
     if (isDemoMode || !supabase) {
       const demoProf: UserProfile = {
         id: 'demo-officer',
@@ -134,7 +145,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         role: input.role,
         district_id: input.district_id || null,
         municipality: null,
-        badge_number: input.badge_number || null,
+        badge_number: cleanEmp,
         phone: null,
       };
       setProfile(demoProf);
@@ -142,15 +153,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { error: null, needsConfirmation: false };
     }
 
+    const email = employeeNumberToEmail(cleanEmp);
     const { data, error } = await supabase.auth.signUp({
-      email: input.email,
+      email,
       password: input.password,
       options: {
         data: {
           full_name: input.full_name,
           role: input.role,
           district_id: input.district_id || null,
-          badge_number: input.badge_number || null,
+          badge_number: cleanEmp,
         },
       },
     });
@@ -164,7 +176,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         full_name: input.full_name,
         role: input.role,
         district_id: input.district_id || null,
-        badge_number: input.badge_number || null,
+        badge_number: cleanEmp,
       });
     }
 
