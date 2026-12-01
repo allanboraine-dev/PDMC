@@ -26,6 +26,7 @@ import {
   HazardType,
   IncidentSeverity,
 } from '@/lib/types';
+import { useAuth } from '@/components/auth/AuthProvider';
 
 const SEVERITY_COLORS: Record<IncidentSeverity, string> = {
   DISASTER_DECLARED: 'bg-red-500/20 text-red-300 border-red-500/40',
@@ -41,6 +42,7 @@ const CHANNEL_ICONS: Record<string, React.ReactNode> = {
 };
 
 export default function AlertsPage() {
+  const { canManageJoc } = useAuth();
   const [warnings, setWarnings] = useState<EarlyWarning[]>([]);
   const [districts, setDistricts] = useState<District[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -176,19 +178,21 @@ export default function AlertsPage() {
               </span>
               <span className="text-lg font-bold font-mono text-blue-300">{totalWards}</span>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowForm(!showForm)}
-              className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold"
-            >
-              {showForm ? 'Cancel' : '+ Issue New Warning'}
-            </button>
+            {canManageJoc && (
+              <button
+                type="button"
+                onClick={() => setShowForm(!showForm)}
+                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold"
+              >
+                {showForm ? 'Cancel' : '+ Issue New Warning'}
+              </button>
+            )}
           </div>
         </div>
       </section>
 
       {/* New Warning Form */}
-      {showForm && (
+      {canManageJoc && showForm && (
         <section className="grid grid-cols-1 xl:grid-cols-5 gap-5">
           <form
             onSubmit={handleSubmit}

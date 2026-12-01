@@ -23,6 +23,7 @@ import {
   LossDamageAssessment,
 } from '@/lib/types';
 import { PdmcEmblem } from '@/components/ui/emblems';
+import { useAuth } from '@/components/auth/AuthProvider';
 
 const SECTOR_LABEL: Record<AssessmentSector, string> = {
   ROADS_STORMWATER: 'Roads & Stormwater',
@@ -41,6 +42,7 @@ const ALL_SECTORS: AssessmentSector[] = [
 ];
 
 export default function LedgerPage() {
+  const { canRespondField } = useAuth();
   const [assessments, setAssessments] = useState<LossDamageAssessment[]>([]);
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -163,13 +165,15 @@ export default function LedgerPage() {
                 {formatZAR(grantEligibleTotal)}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowForm(!showForm)}
-              className="px-4 py-2 rounded-lg bg-[#1E3A8A] hover:bg-blue-700 text-white text-xs font-bold"
-            >
-              + Add Assessment
-            </button>
+            {canRespondField && (
+              <button
+                type="button"
+                onClick={() => setShowForm(!showForm)}
+                className="px-4 py-2 rounded-lg bg-[#1E3A8A] hover:bg-blue-700 text-white text-xs font-bold"
+              >
+                + Add Assessment
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setShowSitRep(true)}
@@ -183,7 +187,7 @@ export default function LedgerPage() {
       </section>
 
       {/* New Assessment Form */}
-      {showForm && (
+      {canRespondField && showForm && (
         <section className="rounded-xl border border-slate-800 bg-[#0F172A] p-5">
           <form onSubmit={handleSubmit} className="space-y-4 max-w-3xl">
             <h2 className="text-sm font-bold text-white uppercase tracking-wide flex items-center gap-2">

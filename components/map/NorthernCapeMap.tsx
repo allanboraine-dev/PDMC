@@ -19,6 +19,7 @@ interface NorthernCapeMapProps {
   districts: District[];
   resources: ReliefResource[];
   selectedDistrictId: string;
+  canDispatch?: boolean;
   onSelectDistrict: (districtId: string) => void;
   onDispatchIncident: (incidentId: string) => void;
 }
@@ -102,6 +103,7 @@ export default function NorthernCapeMap({
   districts,
   resources,
   selectedDistrictId,
+  canDispatch = false,
   onSelectDistrict,
   onDispatchIncident,
 }: NorthernCapeMapProps) {
@@ -319,14 +321,16 @@ export default function NorthernCapeMap({
                       <span className="text-[10px] font-mono text-slate-400">
                         {formatSAST(inc.created_at)}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => onDispatchIncident(inc.id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1E3A8A] hover:bg-blue-700 text-white text-[11px] font-semibold"
-                      >
-                        <Navigation className="w-3 h-3" />
-                        Quick Dispatch
-                      </button>
+                      {canDispatch && (
+                        <button
+                          type="button"
+                          onClick={() => onDispatchIncident(inc.id)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1E3A8A] hover:bg-blue-700 text-white text-[11px] font-semibold"
+                        >
+                          <Navigation className="w-3 h-3" />
+                          Quick Dispatch
+                        </button>
+                      )}
                     </div>
                   </div>
                 </Popup>

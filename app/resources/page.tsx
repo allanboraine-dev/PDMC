@@ -20,6 +20,7 @@ import {
 } from '@/lib/demo-store';
 import { formatSAST, formatZAR, SEED_DISTRICTS } from '@/lib/nc-data';
 import { Incident, ReliefDispatch, ReliefResource } from '@/lib/types';
+import { useAuth } from '@/components/auth/AuthProvider';
 
 const CATEGORY_LABEL: Record<string, string> = {
   TENTS: '⛺ Family Tents',
@@ -31,6 +32,7 @@ const CATEGORY_LABEL: Record<string, string> = {
 };
 
 export default function ResourcesPage() {
+  const { canManageJoc } = useAuth();
   const [resources, setResources] = useState<ReliefResource[]>([]);
   const [dispatches, setDispatches] = useState<ReliefDispatch[]>([]);
   const [incidents, setIncidents] = useState<Incident[]>([]);
@@ -195,21 +197,25 @@ export default function ResourcesPage() {
                           {formatSAST(r.last_audited_at)}
                         </td>
                         <td className="px-4 py-2.5 text-right">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAllocModal(r);
-                              setAllocQty(1);
-                              setAllocIncidentId('');
-                              setAllocBy('');
-                              setAllocNotes('');
-                            }}
-                            disabled={r.quantity_available === 0}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1E3A8A] hover:bg-blue-700 disabled:opacity-40 text-white text-[11px] font-semibold"
-                          >
-                            <Truck className="w-3 h-3" />
-                            Allocate
-                          </button>
+                          {canManageJoc ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAllocModal(r);
+                                setAllocQty(1);
+                                setAllocIncidentId('');
+                                setAllocBy('');
+                                setAllocNotes('');
+                              }}
+                              disabled={r.quantity_available === 0}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1E3A8A] hover:bg-blue-700 disabled:opacity-40 text-white text-[11px] font-semibold"
+                            >
+                              <Truck className="w-3 h-3" />
+                              Allocate
+                            </button>
+                          ) : (
+                            <span className="text-[11px] text-slate-500">View only</span>
+                          )}
                         </td>
                       </tr>
                     );

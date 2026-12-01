@@ -24,6 +24,7 @@ import {
 } from '@/lib/demo-store';
 import { formatSAST, formatZAR } from '@/lib/nc-data';
 import { SafeImage } from '@/components/ui/safe-image';
+import { useAuth } from '@/components/auth/AuthProvider';
 
 const NorthernCapeMap = dynamic(() => import('@/components/map/NorthernCapeMap'), {
   ssr: false,
@@ -61,6 +62,7 @@ const STATUS_STYLE: Record<IncidentStatus, string> = {
 };
 
 export function ProvincialCommandCenter() {
+  const { canRespondField, canManageJoc, isProvincialAdmin } = useAuth();
   const [districts, setDistricts] = useState<District[]>([]);
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [resources, setResources] = useState<ReliefResource[]>([]);
@@ -159,11 +161,17 @@ export function ProvincialCommandCenter() {
                   <button
                     key={status}
                     type="button"
+                    disabled={!isProvincialAdmin}
                     onClick={() => handleProvincialJocChange(status)}
-                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
+                    title={
+                      isProvincialAdmin
+                        ? 'Update Provincial JOC Posture'
+                        : 'Provincial Admin sign-in required to change posture'
+                    }
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all disabled:cursor-default ${
                       active
                         ? `${cfg.style} ring-1 ring-white/30`
-                        : 'bg-slate-900/80 text-slate-400 border-slate-800 hover:text-slate-200'
+                        : 'bg-slate-900/80 text-slate-400 border-slate-800 hover:text-slate-200 disabled:opacity-50'
                     }`}
                   >
                     <span className={`w-2 h-2 rounded-full ${cfg.dot}`} />
@@ -226,9 +234,14 @@ export function ProvincialCommandCenter() {
                 </div>
                 <button
                   type="button"
+                  disabled={!canManageJoc}
                   onClick={() => handleDistrictJocCycle(d)}
-                  title="Click to cycle District JOC Readiness"
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold border ${badge.style}`}
+                  title={
+                    canManageJoc
+                      ? 'Click to cycle District JOC Readiness'
+                      : 'District Officer or Provincial Admin sign-in required'
+                  }
+                  className={`px-2 py-0.5 rounded text-[10px] font-bold border disabled:cursor-default ${badge.style}`}
                 >
                   {d.joc_status.split('_')[0]}
                 </button>
@@ -261,6 +274,7 @@ export function ProvincialCommandCenter() {
             districts={districts}
             resources={resources}
             selectedDistrictId={selectedDistrictId}
+            canDispatch={canRespondField}
             onSelectDistrict={setSelectedDistrictId}
             onDispatchIncident={(id) => handleEscalateIncident(id, 'DISPATCHED')}
           />
@@ -318,38 +332,40 @@ export function ProvincialCommandCenter() {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2 pt-1">
-                  {inc.status === 'REPORTED' && (
-                    <button
-                      type="button"
-                      onClick={() => handleEscalateIncident(inc.id, 'VERIFIED')}
-                      className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-semibold"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      Verify Incident
-                    </button>
-                  )}
-                  {inc.status !== 'DISPATCHED' && inc.status !== 'CONTAINED' && (
-                    <button
-                      type="button"
-                      onClick={() => handleEscalateIncident(inc.id, 'DISPATCHED')}
-                      className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded bg-[#DC2626] hover:bg-red-500 text-white text-[11px] font-semibold"
-                    >
-                      <AlertTriangle className="w-3.5 h-3.5" />
-                      Escalate to JOC
-                    </button>
-                  )}
-                  {inc.status === 'DISPATCHED' && (
-                    <button
-                      type="button"
-                      onClick={() => handleEscalateIncident(inc.id, 'CONTAINED')}
-                      className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-semibold"
-                    >
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                      Mark Contained
-                    </button>
-                  )}
-                </div>
+                {canRespondField && (
+                  <div className="flex items-center gap-2 pt-1">
+                    {inc.status === 'REPORTED' && (
+                      <button
+                        type="button"
+                        onClick={() => handleEscalateIncident(inc.id, 'VERIFIED')}
+                        className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-semibold"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        Verify Incident
+                      </button>
+                    )}
+                    {inc.status !== 'DISPATCHED' && inc.status !== 'CONTAINED' && (
+                      <button
+                        type="button"
+                        onClick={() => handleEscalateIncident(inc.id, 'DISPATCHED')}
+                        className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded bg-[#DC2626] hover:bg-red-500 text-white text-[11px] font-semibold"
+                      >
+                        <AlertTriangle className="w-3.5 h-3.5" />
+                        Escalate to JOC
+                      </button>
+                    )}
+                    {inc.status === 'DISPATCHED' && (
+                      <button
+                        type="button"
+                        onClick={() => handleEscalateIncident(inc.id, 'CONTAINED')}
+                        className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-semibold"
+                      >
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                        Mark Contained
+                      </button>
+                    )}
+                  </div>
+                )}
               </article>
             ))}
           </div>

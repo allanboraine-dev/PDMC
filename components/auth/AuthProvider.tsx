@@ -28,6 +28,9 @@ interface AuthContextValue {
   user: User | null;
   profile: UserProfile | null;
   loading: boolean;
+  canRespondField: boolean;
+  canManageJoc: boolean;
+  isProvincialAdmin: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signUp: (input: SignUpInput) => Promise<{ error: string | null; needsConfirmation?: boolean }>;
   signOut: () => Promise<void>;
@@ -179,8 +182,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setProfile(null);
   }, []);
 
+  const role = profile?.role;
+  const canRespondField =
+    role === 'field_responder' || role === 'district_officer' || role === 'provincial_admin';
+  const canManageJoc = role === 'district_officer' || role === 'provincial_admin';
+  const isProvincialAdmin = role === 'provincial_admin';
+
   return (
-    <AuthContext.Provider value={{ user, profile, loading, signIn, signUp, signOut }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        profile,
+        loading,
+        canRespondField,
+        canManageJoc,
+        isProvincialAdmin,
+        signIn,
+        signUp,
+        signOut,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

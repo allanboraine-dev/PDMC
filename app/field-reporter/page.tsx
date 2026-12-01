@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
   Camera,
   CheckCircle2,
@@ -11,6 +12,7 @@ import {
   FileText,
   Hash,
   Loader2,
+  Lock,
   MapPin,
   RefreshCw,
   Send,
@@ -20,6 +22,7 @@ import {
   Wifi,
   WifiOff,
 } from 'lucide-react';
+import { useAuth } from '@/components/auth/AuthProvider';
 import { useOfflineQueue } from '@/hooks/useOfflineQueue';
 import { SEED_DISTRICTS, formatZAR } from '@/lib/nc-data';
 import {
@@ -69,10 +72,11 @@ function generateRefCode(): string {
 type TabMode = 'OFFICER' | 'PUBLIC';
 
 export default function FieldReporterPage() {
+  const { canRespondField, profile } = useAuth();
   const { queue, queueCount, isOnline, isSyncing, enqueue, removeFromQueue, syncAll } =
     useOfflineQueue();
 
-  const [tab, setTab] = useState<TabMode>('OFFICER');
+  const [tab, setTab] = useState<TabMode>('PUBLIC');
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
 
   /* ─── Form State ─── */
@@ -98,6 +102,19 @@ export default function FieldReporterPage() {
   const availableMunicipalities = useMemo(() => {
     return DISTRICT_MUNICIPALITIES[districtId] || [];
   }, [districtId]);
+
+  useEffect(() => {
+    if (canRespondField) {
+      setTab('OFFICER');
+      if (profile?.full_name) {
+        setReporterName((cur) =>
+          cur || (profile.badge_number ? `${profile.full_name} (${profile.badge_number})` : profile.full_name)
+        );
+      }
+    } else {
+      setTab('PUBLIC');
+    }
+  }, [canRespondField, profile]);
 
   useEffect(() => {
     if (districtId) {
@@ -270,31 +287,42 @@ export default function FieldReporterPage() {
       </section>
 
       {/* Tab Toggle: Officer vs Public Citizen */}
-      <div className="flex border-b border-slate-800">
-        <button
-          type="button"
-          onClick={() => setTab('OFFICER')}
-          className={`flex items-center gap-2 px-5 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
-            tab === 'OFFICER'
-              ? 'border-blue-500 text-blue-400'
-              : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Shield className="w-4 h-4" />
-          District Officer / Responder
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('PUBLIC')}
-          className={`flex items-center gap-2 px-5 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
-            tab === 'PUBLIC'
-              ? 'border-amber-500 text-amber-400'
-              : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          Public Citizen / Ward Councillor
-        </button>
+      <div className="flex flex-wrap items-center justify-between border-b border-slate-800 gap-2">
+        <div className="flex">
+          <button
+            type="button"
+            disabled={!canRespondField}
+            onClick={() => canRespondField && setTab('OFFICER')}
+            className={`flex items-center gap-2 px-5 py-2.5 text-sm font-semibold border-b-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+              tab === 'OFFICER'
+                ? 'border-blue-500 text-blue-400'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            {canRespondField ? <Shield className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+            District Officer / Responder
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('PUBLIC')}
+            className={`flex items-center gap-2 px-5 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
+              tab === 'PUBLIC'
+                ? 'border-amber-500 text-amber-400'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            Public Citizen / Ward Councillor
+          </button>
+        </div>
+        {!canRespondField && (
+          <Link
+            href="/login"
+            className="text-xs text-blue-400 hover:text-blue-300 font-semibold px-3 py-1.5"
+          >
+            Officer Sign In required for Responder mode →
+          </Link>
+        )}
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
