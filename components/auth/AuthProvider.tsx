@@ -115,10 +115,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!cleanEmp) return { error: 'Please enter your Employee Number.' };
 
     if (isDemoMode || !supabase) {
+      const demoRoles: Record<string, { name: string; role: UserRole }> = {
+        'NC-PDMC-001': { name: 'Dir. M. Kgosi (Provincial JOC)', role: 'provincial_admin' },
+        'NC-PDMC-002': { name: 'Dir. J. van Wyk (ZF Mgcawu JOC)', role: 'district_officer' },
+        'NC-PDMC-003': { name: 'Insp. K. Modise (Field Ops)', role: 'field_responder' },
+        'NC-PDMC-004': { name: 'Cllr. R. Links (Ward 3)', role: 'public_reporter' },
+      };
+      const matched = demoRoles[cleanEmp];
       const demoProf: UserProfile = {
         id: 'demo-officer',
-        full_name: `Officer ${cleanEmp}`,
-        role: 'provincial_admin',
+        full_name: matched?.name || `Officer ${cleanEmp}`,
+        role: matched?.role || 'provincial_admin',
         district_id: null,
         municipality: null,
         badge_number: cleanEmp,
